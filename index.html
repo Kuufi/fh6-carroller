@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131315">
+  <meta name="description" content="Roll a Forza Horizon 6 car for your next challenge and share the result with your friends.">
+  <title>Horizon Draw | FH6 Car Roller</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="cars.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="shell masthead">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">▰</span> HORIZON DRAW</a>
+    <button class="nav" type="button">Browse roster</button>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">FORZA HORIZON 6 / CHALLENGE ROLLER</p>
+      <h1>Roll your <em>ride.</em></h1>
+      <p class="lede">Draw a car for your next challenge, then send the result to your crew.</p>
+    </section>
+    <section class="draw" aria-label="Car draw">
+      <div class="result" aria-live="polite">
+        <p id="result-label" class="eyebrow">THE DRAW</p>
+        <h2 id="car">Ready to roll</h2>
+        <p id="details">Every car in the roster is eligible, including premium add-ons.</p>
+        <div class="tread" aria-hidden="true"></div>
+      </div>
+      <div class="controls">
+        <div class="pool"><label for="class">Stock class</label>
+          <select id="class"><option value="">All classes</option></select>
+          <span id="count"></span>
+        </div>
+        <button id="roll" class="primary" type="button">Roll car</button>
+        <button id="share" type="button" disabled>Copy result link</button>
+      </div>
+      <div id="feedback" role="status"></div>
+      <div id="link-wrap" hidden><label for="result-link">Result link</label><input id="result-link" readonly></div>
+    </section>
+    <section id="garage" class="garage">
+      <details>
+        <summary>Browse the roster</summary>
+        <div class="garage-body">
+          <label for="search">Search by car, make, or add-on</label>
+          <input id="search" type="search" placeholder="e.g. Skyline or Car Pass">
+          <p id="matches" role="status"></p>
+          <ul id="cars"></ul>
+        </div>
+      </details>
+    </section>
+    <footer><span>Unofficial Forza Horizon 6 car roller</span><a href="https://forza.net/fh6cars">Official roster source</a></footer>
+  </main>
+</body>
+</html>
