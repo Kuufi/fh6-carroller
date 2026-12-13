@@ -130,3 +130,4 @@ button, select, input { background-color: #2a1e35; }
     background-image: linear-gradient(90deg, #170c22ec 0%, #170c2255 100%), linear-gradient(0deg, #160e1ef2, transparent 75%), url('night-run.webp');
   }
 }
+.race-result { margin: 0; padding: .65rem 1.1rem; border-bottom: 1px solid var(--line); background: #351e35; color: #ffceaa; font-weight: 750; }

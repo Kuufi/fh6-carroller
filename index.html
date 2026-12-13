@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#131315">
   <meta name="description" content="Roll a Forza Horizon 6 car for your next challenge and share the result with your friends.">
   <title>Horizon Draw | FH6 Car Roller</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="cars.js"></script>
-  <script defer src="app.js?v=3"></script>
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
   <header class="shell masthead">
@@ -47,9 +47,11 @@
           <select id="class"><option value="">All classes</option></select>
         </div>
         <label class="premium"><input id="premium" type="checkbox" checked> Include premium cars</label>
+        <label class="premium"><input id="race-toggle" type="checkbox"> Roll race type</label>
         <span id="count"></span>
       </div>
       <div id="names" class="names" hidden></div>
+      <p id="race-result" class="race-result" hidden></p>
       <div id="lineup" class="lineup">
         <div class="result">
           <p class="eyebrow">THE DRAW</p>

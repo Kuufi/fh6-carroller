@@ -8,7 +8,7 @@ A car roller for Forza Horizon 6 challenges with up to four players.
 
 1. Choose one to four players. Add names if you like.
 2. Pick a stock class or leave it on **All classes**. Clear **Include premium cars** to exclude cars marked as add-ons in the official roster.
-3. Roll to draw a different car for each player. Use **Reroll** on a player's card if their car is unavailable.
+3. Check **Roll race type** if you also want a road, street, dirt, cross-country, or drag race. Roll to draw a different car for each player. Use **Reroll** on a player's card if their car is unavailable.
 4. Copy the result link and send it to the group. Copy a fresh link after any reroll to share the updated lineup.
 
 Existing single-car result links still open. The site stores the lineup in the shared URL fragment.

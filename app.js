@@ -4,6 +4,10 @@ const carByName = new Map(cars.map((car) => [car[1], car]));
 const classSelect = byId('class');
 const players = byId('players');
 const premium = byId('premium');
+const raceToggle = byId('race-toggle');
+const raceResult = byId('race-result');
+const raceTypes = ['Road racing', 'Street racing', 'Dirt racing', 'Cross-country racing', 'Drag racing'];
+let currentRace = null;
 const names = byId('names');
 const lineup = byId('lineup');
 const startMarkup = lineup.innerHTML;
@@ -81,7 +85,7 @@ function updateControls() {
   joinForm.querySelector('button').disabled = rolling || roomBusy;
   shareButton.disabled = rolling || !draws.length;
   shareButton.textContent = draws.length > 1 ? 'Copy lineup link' : 'Copy result link';
-  for (const control of [players, classSelect, premium, ...names.querySelectorAll('input')]) {
+  for (const control of [players, classSelect, premium, raceToggle, ...names.querySelectorAll('input')]) {
     control.disabled = rolling;
   }
   const canReroll = !rolling && !roomBusy && rerollPool().length > 0;
@@ -129,6 +133,8 @@ function card(draw, index, shared) {
 }
 
 function render(shared = false) {
+  raceResult.hidden = !currentRace;
+  raceResult.textContent = currentRace ? 'Race type · ' + currentRace : '';
   if (draws.length) lineup.replaceChildren(...draws.map((draw, index) => card(draw, index, shared)));
   else lineup.innerHTML = startMarkup;
   updateControls();
@@ -141,7 +147,9 @@ function lineupPayload(entries = draws) {
 function shareUrl() {
   const url = new URL(location.href);
   url.searchParams.delete('room');
-  url.hash = new URLSearchParams({ lineup: JSON.stringify(lineupPayload()) }).toString();
+  const params = new URLSearchParams({ lineup: JSON.stringify(lineupPayload()) });
+  if (currentRace) params.set('race', currentRace);
+  url.hash = params.toString();
   return url.href;
 }
 
@@ -170,6 +178,8 @@ function syncResult() {
   revision++;
   rolling = false;
   draws = readDraws();
+  const linkedRace = new URLSearchParams(location.hash.slice(1)).get('race');
+  currentRace = draws.length && raceTypes.includes(linkedRace) ? linkedRace : null;
   if (draws.length) {
     players.value = String(draws.length);
     draws.forEach(({ name }, index) => { names.children[index].querySelector('input').value = name; });
@@ -209,6 +219,7 @@ async function roll(index) {
   const available = eligible.slice();
   const pick = () => available.splice(randomIndex(available.length), 1)[0];
   const next = draws.slice();
+  const nextRace = single ? currentRace : raceToggle.checked ? raceTypes[randomIndex(raceTypes.length)] : null;
   if (single) {
     next[index] = { ...draws[index], car: pick() };
   } else {
@@ -228,13 +239,15 @@ async function roll(index) {
     if (room) {
       const current = room;
       const result = await roomRequest('/rooms/' + current.code + '/rolls', {
-        revision: current.revision, lineup: lineupPayload(next), reroll: single ? index : null
+        revision: current.revision, lineup: lineupPayload(next), reroll: single ? index : null, race: nextRace
       }, current.token);
       room = { ...result, token: current.token };
       draws = next;
+      currentRace = nextRace;
     } else {
       draws = next;
-      soloHistory = [{ lineup: lineupPayload(), reroll: single ? index : null, at: Date.now() }, ...soloHistory].slice(0, 5);
+      currentRace = nextRace;
+      soloHistory = [{ lineup: lineupPayload(), reroll: single ? index : null, race: currentRace, at: Date.now() }, ...soloHistory].slice(0, 5);
       save('localStorage', historyKey, soloHistory);
       history.replaceState(null, '', shareUrl());
     }
@@ -249,7 +262,7 @@ async function roll(index) {
   render();
   if (single) lineup.children[index].querySelector('.reroll').focus({ preventScroll: true });
   feedback.textContent = single ? draws[index].name + ' rolled ' + draws[index].car[1] + '.'
-    : draws.map(({ name, car }) => name + ' rolled ' + car[1] + '.').join(' ');
+    : draws.map(({ name, car }) => name + ' rolled ' + car[1] + '.').join(' ') + (currentRace ? ' Race type: ' + currentRace + '.' : '');
 }
 
 rollButton.addEventListener('click', () => roll());
@@ -304,7 +317,8 @@ function renderHistory() {
     const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(entry.at);
     const lineup = element('ul', '', '');
     for (const [name, car] of entry.lineup) lineup.append(element('li', '', name + ' · ' + car));
-    row.append(element('strong', '', title + ' · ' + time), lineup);
+    const meta = [title, entry.race, time].filter(Boolean).join(' · ');
+    row.append(element('strong', '', meta), lineup);
     return row;
   });
   byId('roll-history').replaceChildren(...rows);
@@ -317,7 +331,7 @@ async function roomRequest(path, payload, token) {
       method: payload === undefined ? 'GET' : 'POST',
       headers: {
         ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
-        ...(token ? { Authorization: 'Bearer ' + token } : {})
+        ...(token ? { 'X-Room-Host': token } : {})
       },
       body: payload === undefined ? undefined : JSON.stringify(payload),
       signal: AbortSignal.timeout(8000)
@@ -337,6 +351,7 @@ async function roomRequest(path, payload, token) {
 function applyRoomState(snapshot, token, updateHostNames) {
   room = { ...snapshot, token };
   const last = room.history[0];
+  currentRace = raceTypes.includes(last?.race) ? last.race : null;
   draws = (last?.lineup || []).map(([name, car]) => ({ name, car: carByName.get(car) })).filter(({ car }) => car);
   if (updateHostNames && draws.length) {
     players.value = String(draws.length);
