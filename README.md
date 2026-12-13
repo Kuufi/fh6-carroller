@@ -1,12 +1,12 @@
 # Horizon Draw
 
-A car roller for Forza Horizon 6 challenges with up to four players.
+A car roller for Forza Horizon 4, 5, and 6 challenges with up to four players.
 
 [Open Horizon Draw](https://kuufi.github.io/fh6-carroller/)
 
 ## How to play
 
-1. Choose one to four players. Add names if you like.
+1. Pick FH4, FH5, or FH6, then choose one to four players. Add names if you like.
 2. Pick a stock class or leave it on **All classes**. Clear **Include premium cars** to exclude cars marked as add-ons in the official roster.
 3. Check **Roll race type** if you also want a road, street, dirt, cross-country, or drag race. Roll to draw a different car for each player. Use **Reroll** on a player's card if their car is unavailable.
 4. Copy the result link and send it to the group. Copy a fresh link after any reroll to share the updated lineup.
@@ -19,7 +19,13 @@ Open `index.html` in a browser. The site uses plain HTML, CSS, and JavaScript wi
 
 ## Car data
 
-The roster is a snapshot of the [official Forza Horizon 6 car list](https://forza.net/fh6cars), including 681 entries and their listed add-ons. Some entries are announced seasonal rewards. Keep the official model names in `cars.js` stable when updating data so old result links can still resolve.
+| Game | Cars | Roster and stock-class sources |
+| --- | ---: | --- |
+| Horizon 4 | 752 | [ManteoMax](https://manteomax.com/), excluding the developer-only Owen’s Edition |
+| Horizon 5 | 902 | [Official roster](https://forza.net/fh5cars) and [ManteoMax](https://manteomax.com/) stock classes |
+| Horizon 6 | 681 | [Official roster snapshot](https://forza.net/fh6cars), including announced seasonal rewards |
+
+Keep model names stable when updating roster data so old result links can still resolve. Room links carry the selected game. Local roll history is kept separately for each game.
 
 Horizon Draw is an unofficial fan tool.
 

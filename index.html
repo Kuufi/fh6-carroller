@@ -4,20 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#131315">
-  <meta name="description" content="Roll a Forza Horizon 6 car for your next challenge and share the result with your friends.">
-  <title>Horizon Draw | FH6 Car Roller</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <meta name="description" content="Roll a Forza Horizon car for your next challenge and share the result with your friends.">
+  <title>Horizon Draw | Forza Horizon Car Roller</title>
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="cars.js"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="cars-fh4.js"></script>
+  <script defer src="cars-fh5.js"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <header class="shell masthead">
     <a class="brand" href="./"><span class="mark" aria-hidden="true">▰</span> HORIZON DRAW</a>
+    <nav class="games" aria-label="Forza Horizon game">
+      <a href="?game=fh4" data-game-link="fh4" aria-label="Forza Horizon 4">FH4</a>
+      <a href="?game=fh5" data-game-link="fh5" aria-label="Forza Horizon 5">FH5</a>
+      <a href="?game=fh6" data-game-link="fh6" aria-label="Forza Horizon 6">FH6</a>
+    </nav>
     <button class="nav" type="button">Browse roster</button>
   </header>
   <main class="shell">
     <section class="intro">
-      <p class="eyebrow">FORZA HORIZON 6 / CHALLENGE ROLLER</p>
+      <p id="game-label" class="eyebrow">FORZA HORIZON 6 / CHALLENGE ROLLER</p>
       <h1>Roll your <em>ride.</em></h1>
       <p class="lede">Roll for up to four players or go live with a room code.</p>
     </section>
@@ -42,7 +49,7 @@
           <label for="players">Players</label>
           <select id="players"><option>1</option><option>2</option><option>3</option><option>4</option></select>
         </div>
-        <div class="pool">
+        <div id="class-pool" class="pool">
           <label for="class">Stock class</label>
           <select id="class"><option value="">All classes</option></select>
         </div>
@@ -85,7 +92,7 @@
         </div>
       </details>
     </section>
-    <footer><span>Unofficial Forza Horizon 6 car roller. Made with AI.</span><a href="https://forza.net/fh6cars">Official roster source</a></footer>
+    <footer><span>Unofficial Forza Horizon car roller. Made with AI.</span><a id="roster-source" href="https://forza.net/fh6cars">Roster source</a></footer>
   </main>
 </body>
 </html>

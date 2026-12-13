@@ -1,6 +1,22 @@
 const byId = (id) => document.getElementById(id);
+const games = {
+  fh4: { number: 4, roster: fh4Cars, source: 'https://manteomax.com/' },
+  fh5: { number: 5, roster: fh5Cars, source: 'https://forza.net/fh5cars' },
+  fh6: { number: 6, roster: cars, source: 'https://forza.net/fh6cars' }
+};
+const pageUrl = new URL(location.href);
+const requestedGame = pageUrl.searchParams.get('game');
+const gameId = Object.hasOwn(games, requestedGame) ? requestedGame : 'fh6';
+const game = games[gameId];
+const roster = game.roster;
+document.documentElement.dataset.game = gameId;
+document.title = 'Horizon Draw | FH' + game.number + ' Car Roller';
+document.querySelector('[data-game-link="' + gameId + '"]').setAttribute('aria-current', 'page');
+byId('game-label').textContent = 'FORZA HORIZON ' + game.number + ' / CHALLENGE ROLLER';
+byId('roster-source').href = game.source;
+byId('class-pool').hidden = !roster.some((car) => car[3]);
 const classOf = (car) => car[3].split(' ').at(-1);
-const carByName = new Map(cars.map((car) => [car[1], car]));
+const carByName = new Map(roster.map((car) => [car[1], car]));
 const classSelect = byId('class');
 const players = byId('players');
 const premium = byId('premium');
@@ -49,16 +65,16 @@ function save(storage, key, value) {
   }
 }
 
-const historyKey = 'horizon-draw.recent-rolls';
+const historyKey = 'horizon-draw.recent-rolls' + (gameId === 'fh6' ? '' : '.' + gameId);
 const savedHistory = stored('localStorage', historyKey, []);
 let soloHistory = Array.isArray(savedHistory) ? savedHistory.slice(0, 5) : [];
 
 for (const name of ['D', 'C', 'B', 'A', 'S1', 'S2', 'R', 'X']) {
-  if (cars.some((car) => classOf(car) === name)) classSelect.add(new Option(name, name));
+  if (roster.some((car) => classOf(car) === name)) classSelect.add(new Option(name, name));
 }
 
 function pool() {
-  return cars.filter((car) =>
+  return roster.filter((car) =>
     (premium.checked || !car[6]) &&
     (!classSelect.value || classOf(car) === classSelect.value)
   );
@@ -286,7 +302,7 @@ const garage = document.querySelector('.garage details');
 const search = byId('search');
 function renderRoster() {
   const term = search.value.trim().toLocaleLowerCase();
-  const matches = cars.filter((car) => car.join(' ').toLocaleLowerCase().includes(term));
+  const matches = roster.filter((car) => car.join(' ').toLocaleLowerCase().includes(term));
   const rows = document.createDocumentFragment();
   for (const car of matches) {
     const row = document.createElement('li');
@@ -368,6 +384,7 @@ function applyRoomState(snapshot, token, updateHostNames) {
 function roomInvite(code) {
   const url = new URL(location.href);
   url.searchParams.set('room', code);
+  url.searchParams.set('game', gameId);
   url.hash = '';
   return url.href;
 }
@@ -409,7 +426,13 @@ async function connectRoom(create, rawCode = '') {
   updateControls();
   roomStatus.textContent = create ? 'Creating room…' : 'Joining room ' + code + '…';
   try {
-    const snapshot = await (create ? roomRequest('/rooms', {}) : roomRequest('/rooms/' + code));
+    const snapshot = await (create ? roomRequest('/rooms', { game: gameId }) : roomRequest('/rooms/' + code));
+    if (snapshot.game && snapshot.game !== gameId && Object.hasOwn(games, snapshot.game)) {
+      const url = new URL(roomInvite(snapshot.code));
+      url.searchParams.set('game', snapshot.game);
+      location.assign(url.href);
+      return;
+    }
     const key = 'horizon-draw.host.' + snapshot.code;
     const token = snapshot.hostToken || stored('sessionStorage', key, null);
     if (create) save('sessionStorage', key, token);

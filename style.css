@@ -131,3 +131,27 @@ button, select, input { background-color: #2a1e35; }
   }
 }
 .race-result { margin: 0; padding: .65rem 1.1rem; border-bottom: 1px solid var(--line); background: #351e35; color: #ffceaa; font-weight: 750; }
+.games { display: flex; gap: .25rem; }
+.games a { padding: .5rem .7rem; border-radius: .4rem; text-decoration: none; font-weight: 850; }
+.games a:hover { background: var(--panel); }
+.games [aria-current] { background: var(--accent); color: var(--bg); }
+.games [aria-current]:hover { color: var(--ink); }
+:root[data-game="fh4"] { --bg: #151812; --panel: #222820; --line: #56614a; --muted: #d3d9c8; --accent: #dce583; --hot: #f9b76d; }
+:root[data-game="fh4"] body { background: radial-gradient(ellipse at 75% 4%, #3b472d 0, transparent 40rem), var(--bg); }
+:root[data-game="fh4"] .intro { background: linear-gradient(90deg, #171b13ee, #171b1344), linear-gradient(0deg, #121810d9, transparent 70%), url('highland-run.webp') center 53% / cover, #31362b; }
+:root[data-game="fh4"] .intro::after, :root[data-game="fh4"] .primary { background: linear-gradient(115deg, #dce583, #f1ad6c); }
+:root[data-game="fh4"] h1 em, :root[data-game="fh4"] .intro .eyebrow { color: #e8ef9d; }
+:root[data-game="fh4"] :is(button:not(.primary), select, input, .room-panel, .race-result) { background: var(--panel); }
+:root[data-game="fh4"] :is(.intro, .masthead, .primary) { border-color: var(--line); }
+:root[data-game="fh5"] { --bg: #201014; --panel: #301b20; --line: #775044; --muted: #f1cbbd; --accent: #ffb05f; --hot: #ff906c; }
+:root[data-game="fh5"] body { background: radial-gradient(ellipse at 75% 4%, #67382a 0, transparent 40rem), var(--bg); }
+:root[data-game="fh5"] .intro { background: linear-gradient(90deg, #221012ee, #22101233), linear-gradient(0deg, #221012d9, transparent 70%), url('desert-run.webp') center 55% / cover, #5a392d; }
+:root[data-game="fh5"] .intro::after, :root[data-game="fh5"] .primary { background: linear-gradient(115deg, #ff876f, #ffd074); }
+:root[data-game="fh5"] h1 em, :root[data-game="fh5"] .intro .eyebrow { color: #ffc474; }
+:root[data-game="fh5"] :is(button:not(.primary), select, input, .room-panel, .race-result) { background: var(--panel); }
+:root[data-game="fh5"] :is(.intro, .masthead, .primary) { border-color: var(--line); }
+@media (max-width: 34rem) {
+  .masthead { flex-wrap: wrap; column-gap: .5rem; }
+  .masthead .brand { flex: 1 1 55%; }
+  .masthead .games { order: 2; }
+}
