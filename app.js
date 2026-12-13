@@ -26,6 +26,7 @@ const scoreToggle = byId('score-toggle');
 const freeToggle = byId('free-toggle');
 const roomSettings = byId('room-settings');
 const roomSettingsLabel = byId('room-settings-label');
+const resetRoomButton = byId('reset-room');
 const scorePanel = byId('scoreboard');
 const scoreRows = byId('score-rows');
 const scoreMessage = byId('score-message');
@@ -136,6 +137,8 @@ function updateControls() {
   rollButton.hidden = watching;
   roomSettings.hidden = watching;
   roomSettingsLabel.hidden = !room?.token;
+  byId('room-reset-actions').hidden = !room?.token;
+  resetRoomButton.disabled = rolling || roomBusy || !room?.history.length;
   names.hidden = watching || Number(players.value) === 1;
   leaveButton.disabled = rolling || roomBusy;
   hostButton.disabled = rolling || roomBusy;
@@ -596,6 +599,28 @@ async function connectRoom(create, rawCode = '') {
     updateControls();
   }
 }
+
+resetRoomButton.addEventListener('click', async () => {
+  const current = room;
+  if (!current?.token || roomBusy || rolling || !current.history.length) return;
+  if (!window.confirm('Clear this room’s current lineup, roll history, and scores?')) return;
+  roomBusy = true;
+  updateControls();
+  try {
+    const snapshot = await roomRequest('/rooms/' + current.code + '/score', {
+      revision: current.revision, type: 'reset-room'
+    }, current.token);
+    applyRoomState(snapshot, current.token, false);
+    linkWrap.hidden = true;
+    scoreMessage.textContent = '';
+    feedback.textContent = 'Room reset. Roll when you’re ready.';
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    roomBusy = false;
+    updateControls();
+  }
+});
 
 hostButton.addEventListener('click', () => connectRoom(true));
 joinForm.addEventListener('submit', (event) => {

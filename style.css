@@ -195,3 +195,5 @@ button.reroll.free-reroll:hover:not(:disabled) { background: #f0ffac; border-col
 #room-settings-label:not([hidden]) { border-bottom: 1px solid var(--line); }
 #room-settings[open] > #room-settings-label { border-radius: .45rem .45rem 0 0; }
 #room-settings-label::marker { color: var(--accent); }
+.room-reset-actions { padding: .75rem 1.1rem; border-bottom: 1px solid var(--line); }
+#reset-room { border-color: #b97088; }

@@ -33,7 +33,7 @@ Horizon Draw is an unofficial fan tool.
 
 Choose **Create room**. Open **Room settings** to change player names and count, car filters, race-type rolls, and scoring options. Changes apply to the next draw, and the menu can be collapsed while you play. Then send friends the room code or use **Copy room link**. They can join without an account and see each player's car when the host rolls or rerolls. Rooms expire after seven days without a roll. Use nicknames if you want to keep real names out of the room.
 
-Each room shows its last five rolls and rerolls. Outside a room, the last five are stored in the browser.
+Each room shows its last five rolls and rerolls. The host can choose **Reset room** in **Room settings** to clear the lineup, roll history, and scores while keeping the code and room options. Outside a room, the last five are stored in the browser.
 
 This site was made with AI.
 
