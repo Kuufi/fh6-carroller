@@ -99,8 +99,8 @@ function saveSoloScore(score) {
 }
 
 function restoreScoreNames() {
-  const { names: locked } = scoring();
-  if (!locked.length) return;
+  const { enabled, names: locked } = scoring();
+  if (!enabled || !locked.length) return;
   players.value = String(locked.length);
   locked.forEach((name, index) => { names.children[index].querySelector('input').value = name; });
   updateNames();
@@ -138,7 +138,7 @@ function updateControls() {
   joinForm.querySelector('button').disabled = rolling || roomBusy;
   shareButton.disabled = rolling || !draws.length;
   shareButton.textContent = draws.length > 1 ? 'Copy lineup link' : 'Copy result link';
-  const locked = scoring().names.length > 0;
+  const locked = scoring().enabled && scoring().names.length > 0;
   for (const control of [classSelect, premium, raceToggle, scoreToggle, freeToggle]) {
     control.disabled = rolling || roomBusy;
   }
@@ -328,7 +328,12 @@ async function roll(index, free = false) {
       currentRace = nextRace;
       soloHistory = [{ lineup: lineupPayload(), reroll: single ? index : null, race: currentRace, free, at: Date.now() }, ...soloHistory].slice(0, 5);
       save('localStorage', historyKey, soloHistory);
-      if (!single) saveSoloScore({ ...soloScore, scored: false, used: [] });
+      if (!single) {
+        const changed = soloScore.names.length && (soloScore.names.length !== draws.length ||
+          soloScore.names.some((name, slot) => name !== draws[slot].name));
+        const score = changed ? { ...emptyScore, enabled: soloScore.enabled, free: soloScore.free } : soloScore;
+        saveSoloScore({ ...score, scored: false, used: [] });
+      }
       if (free) saveSoloScore({ ...soloScore, used: [...soloScore.used, index] });
       history.replaceState(null, '', shareUrl());
     }
@@ -569,7 +574,7 @@ function updateScoreControls() {
   const score = scoring();
   scoreToggle.checked = score.enabled;
   freeToggle.checked = score.free;
-  scorePanel.hidden = !score.enabled && !score.names.length;
+  scorePanel.hidden = !score.enabled;
   byId('free-setting').hidden = watching || !score.enabled;
   byId('save-score').hidden = watching || !canRecordScore();
   byId('save-score').disabled = busy;
