@@ -167,3 +167,27 @@ button, select, input { background-color: #2a1e35; }
 .score-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .65rem; }
 button.reroll.free-reroll { color: #1d1422; font-weight: 850; background: #e4f884; border-color: #e4f884; box-shadow: 0 0 0 2px #e4f84444, 0 0 1rem #e4f84444; }
 button.reroll.free-reroll:hover:not(:disabled) { background: #f0ffac; border-color: #f0ffac; }
+.car-specs, .roster-specs { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; }
+.car-specs { margin-top: .85rem; }
+.car-specs .details { margin: 0; }
+.pi-badge {
+  --pi-color: #4272a3;
+  display: inline-flex;
+  width: max-content;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #fff4;
+  border-radius: .24rem;
+  font: 850 .9rem/1.35 ui-monospace, monospace;
+  letter-spacing: .01em;
+  vertical-align: middle;
+}
+.pi-badge[data-class="C"] { --pi-color: #a45b0e; }
+.pi-badge[data-class="B"] { --pi-color: #af4627; }
+.pi-badge[data-class="A"] { --pi-color: #b9304b; }
+.pi-badge[data-class="S1"] { --pi-color: #6740aa; }
+.pi-badge[data-class="S2"] { --pi-color: #24529d; }
+.pi-badge[data-class="R"] { --pi-color: #7d397f; }
+.pi-badge[data-class="X"] { --pi-color: #28715a; }
+.pi-badge .pi-class, #cars .pi-badge .pi-class { min-width: 2rem; padding: .18rem .35rem; text-align: center; color: #fff; background: var(--pi-color); }
+.pi-badge .pi-rating, #cars .pi-badge .pi-rating { min-width: 2.45rem; padding: .18rem .35rem; text-align: center; color: #171522; background: #f5f2fb; }

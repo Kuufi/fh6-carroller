@@ -39,8 +39,10 @@ This site was made with AI.
 
 ## Score a challenge
 
-Turn on **Count points**. After a race, select each player's finishing position and choose **Record finish**. The first finisher gets one point per opponent they beat, and last place gets zero. Totals update in live rooms and stay in the local browser for offline play. Scoring starts off. Turn it off any time to hide the scoreboard and unlock the player lineup. Totals resume for the same lineup, or start fresh after you roll for different players.
+Turn on **Count points**. After a race, select each player's finishing position and choose **Record finish**. The first finisher gets one point per opponent they beat, and last place gets zero. Only the host can record or reset scores in a room. Totals update in live rooms and stay in the local browser for offline play. Scoring starts off. Turn it off any time to hide the scoreboard and unlock the player lineup. Totals resume for the same lineup, or start fresh after you roll for different players.
 
 Enable **Last place gets a free reroll** to give each player tied for last one optional car reroll per new lineup, as long as they trail the leader. The highlighted button goes away after use or once the finish is recorded. Replacing an unavailable car is still available separately.
 
 New rooms use four-letter codes. Existing eight-character codes still work until their rooms expire. Race types animate alongside the car draw, and drag racing has a 1% chance.
+
+The car cards and roster show stock class and Performance Index together in a color-coded badge.

@@ -174,10 +174,25 @@ for (let i = 1; i <= 4; i++) {
   names.append(label);
 }
 
+function piBadge(car) {
+  const carClass = classOf(car);
+  const rating = car[3].split(' ')[0];
+  const badge = element('span', 'pi-badge', '');
+  badge.dataset.class = carClass;
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', 'Stock class ' + carClass + ', performance index ' + rating);
+  badge.append(element('span', 'pi-class', carClass), element('span', 'pi-rating', rating));
+  return badge;
+}
+
 function card(draw, index, shared) {
   const section = element('div', 'result', '');
   const title = element('h2', '', draw.car[1]);
-  const details = element('p', 'details', [draw.car[3], draw.car[2], draw.car[6] || draw.car[5]].filter(Boolean).join(' · '));
+  const specs = element('div', 'car-specs', '');
+  const badgeSlot = element('div', 'car-pi', '');
+  badgeSlot.append(piBadge(draw.car));
+  const details = element('p', 'details', [draw.car[2], draw.car[6] || draw.car[5]].filter(Boolean).join(' · '));
+  specs.append(badgeSlot, details);
   const tread = element('div', 'tread', '');
   tread.setAttribute('aria-hidden', 'true');
   const reroll = element('button', 'reroll', scoring().enabled && scoring().free ? 'Replace unavailable car' : 'Reroll');
@@ -188,7 +203,7 @@ function card(draw, index, shared) {
   freeReroll.type = 'button';
   freeReroll.setAttribute('aria-label', 'Free reroll for ' + draw.name);
   freeReroll.addEventListener('click', () => roll(index, true));
-  section.append(element('p', 'eyebrow', shared && !room ? 'SHARED DRAW · ' + draw.name : draw.name), title, details);
+  section.append(element('p', 'eyebrow', shared && !room ? 'SHARED DRAW · ' + draw.name : draw.name), title, specs);
   if (!room || room.token) {
     section.append(reroll);
     if (freeAvailable(index)) section.append(freeReroll);
@@ -278,11 +293,16 @@ async function animate(indices, eligible, ticket, spinRace) {
   cards.forEach((card) => {
     card.classList.add('rolling');
     card.querySelector('h2').setAttribute('aria-hidden', 'true');
+    card.querySelector('.car-pi').setAttribute('aria-hidden', 'true');
     card.querySelector('.details').textContent = 'Rolling…';
   });
   for (let frame = 0; frame < 9 && ticket === revision; frame++) {
     if (spinRace) raceResult.textContent = 'Race type · ' + raceTypes[frame % (raceTypes.length - 1)];
-    for (const card of cards) card.querySelector('h2').textContent = eligible[randomIndex(eligible.length)][1];
+    for (const card of cards) {
+      const preview = eligible[randomIndex(eligible.length)];
+      card.querySelector('h2').textContent = preview[1];
+      card.querySelector('.car-pi').replaceChildren(piBadge(preview));
+    }
     await new Promise((resolve) => setTimeout(resolve, 55 + frame * frame * 2));
   }
 }
@@ -377,9 +397,10 @@ function renderRoster() {
   for (const car of matches) {
     const row = document.createElement('li');
     const name = document.createElement('strong');
-    const info = document.createElement('span');
+    const info = element('div', 'roster-specs', '');
     name.textContent = car[1];
-    info.textContent = [car[3], car[6]].filter(Boolean).join(' · ');
+    info.append(piBadge(car));
+    if (car[6]) info.append(element('span', 'roster-addon', car[6]));
     row.append(name, info);
     rows.append(row);
   }
@@ -578,8 +599,8 @@ function updateScoreControls() {
   byId('free-setting').hidden = watching || !score.enabled;
   byId('save-score').hidden = watching || !canRecordScore();
   byId('save-score').disabled = busy;
-  byId('reset-score').hidden = watching || !score.names.length;
-  byId('reset-score').disabled = busy;
+  byId('reset-score').hidden = watching;
+  byId('reset-score').disabled = busy || !score.names.length;
   for (const select of scoreRows.querySelectorAll('select')) select.disabled = busy;
 }
 
