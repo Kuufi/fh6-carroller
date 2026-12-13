@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#131315">
   <meta name="description" content="Roll a Forza Horizon car for your next challenge and share the result with your friends.">
   <title>Horizon Draw | Forza Horizon Car Roller</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script defer src="cars.js"></script>
   <script defer src="cars-fh4.js"></script>
   <script defer src="cars-fh5.js"></script>
-  <script defer src="app.js?v=5"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
   <header class="shell masthead">
@@ -36,7 +36,7 @@
       <button id="host-room" type="button">Create room</button>
       <form id="join-room">
         <label for="room-code">Room code</label>
-        <input id="room-code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <input id="room-code" placeholder="ABCD" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
         <button type="submit">Join room</button>
       </form>
       <button id="copy-room" type="button" hidden>Copy room link</button>
@@ -55,6 +55,7 @@
         </div>
         <label class="premium"><input id="premium" type="checkbox" checked> Include premium cars</label>
         <label class="premium"><input id="race-toggle" type="checkbox"> Roll race type</label>
+        <label class="premium"><input id="score-toggle" type="checkbox"> Count points</label>
         <span id="count"></span>
       </div>
       <div id="names" class="names" hidden></div>
@@ -73,6 +74,17 @@
       </div>
       <div id="feedback" role="status"></div>
       <div id="link-wrap" hidden><label for="result-link">Result link</label><input id="result-link" readonly></div>
+    </section>
+    <section id="scoreboard" class="garage score-panel" aria-labelledby="score-heading" hidden>
+      <h2 id="score-heading">Scoreboard</h2>
+      <label id="free-setting" class="premium"><input id="free-toggle" type="checkbox"> Last place gets a free reroll</label>
+      <p id="score-hint"></p>
+      <div id="score-rows"></div>
+      <div class="score-actions">
+        <button id="save-score" type="button">Record finish</button>
+        <button id="reset-score" type="button">Reset scores</button>
+      </div>
+      <p id="score-message" role="status"></p>
     </section>
     <details class="garage history-panel" open>
       <summary>Last five rolls</summary>

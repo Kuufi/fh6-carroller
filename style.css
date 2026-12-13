@@ -155,3 +155,15 @@ button, select, input { background-color: #2a1e35; }
   .masthead .brand { flex: 1 1 55%; }
   .masthead .games { order: 2; }
 }
+.race-result.race-spinning { color: #fff3da; animation: race-pulse .19s ease-in-out infinite alternate; }
+@keyframes race-pulse { from { background-color: #351e35; } to { background-color: #65334a; } }
+.score-panel { padding: 1.1rem; background: var(--panel); }
+.score-panel h2 { font-size: 1.55rem; margin-bottom: .65rem; }
+.score-panel p { margin: .55rem 0; color: var(--muted); }
+.score-panel p:empty { display: none; }
+.score-row { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; align-items: center; gap: .75rem; min-height: 3rem; padding: .45rem 0; border-top: 1px solid var(--line); }
+.score-row strong { overflow-wrap: anywhere; }
+.score-row select { width: auto; }
+.score-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .65rem; }
+button.reroll.free-reroll { color: #1d1422; font-weight: 850; background: #e4f884; border-color: #e4f884; box-shadow: 0 0 0 2px #e4f84444, 0 0 1rem #e4f84444; }
+button.reroll.free-reroll:hover:not(:disabled) { background: #f0ffac; border-color: #f0ffac; }

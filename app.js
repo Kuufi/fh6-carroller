@@ -22,6 +22,11 @@ const players = byId('players');
 const premium = byId('premium');
 const raceToggle = byId('race-toggle');
 const raceResult = byId('race-result');
+const scoreToggle = byId('score-toggle');
+const freeToggle = byId('free-toggle');
+const scorePanel = byId('scoreboard');
+const scoreRows = byId('score-rows');
+const scoreMessage = byId('score-message');
 const raceTypes = ['Road racing', 'Street racing', 'Dirt racing', 'Cross-country racing', 'Drag racing'];
 let currentRace = null;
 const names = byId('names');
@@ -68,6 +73,38 @@ function save(storage, key, value) {
 const historyKey = 'horizon-draw.recent-rolls' + (gameId === 'fh6' ? '' : '.' + gameId);
 const savedHistory = stored('localStorage', historyKey, []);
 let soloHistory = Array.isArray(savedHistory) ? savedHistory.slice(0, 5) : [];
+const emptyScore = { enabled: false, free: false, names: [], points: [], scored: false, used: [] };
+const scoreKey = historyKey + '.score';
+let soloScore = stored('localStorage', scoreKey, emptyScore);
+
+function scoring() {
+  return room ? room.scoring ?? emptyScore : soloScore;
+}
+
+function isCurrentLineup() {
+  if (room) return true;
+  return JSON.stringify(soloHistory[0]?.lineup) === JSON.stringify(lineupPayload());
+}
+
+function freeAvailable(index) {
+  const score = scoring();
+  const low = Math.min(...score.points);
+  return isCurrentLineup() && score.enabled && score.free && !score.scored &&
+    score.points[index] === low && low < Math.max(...score.points) && !score.used.includes(index);
+}
+
+function saveSoloScore(score) {
+  soloScore = score;
+  save('localStorage', scoreKey, score);
+}
+
+function restoreScoreNames() {
+  const { names: locked } = scoring();
+  if (!locked.length) return;
+  players.value = String(locked.length);
+  locked.forEach((name, index) => { names.children[index].querySelector('input').value = name; });
+  updateNames();
+}
 
 for (const name of ['D', 'C', 'B', 'A', 'S1', 'S2', 'R', 'X']) {
   if (roster.some((car) => classOf(car) === name)) classSelect.add(new Option(name, name));
@@ -101,9 +138,14 @@ function updateControls() {
   joinForm.querySelector('button').disabled = rolling || roomBusy;
   shareButton.disabled = rolling || !draws.length;
   shareButton.textContent = draws.length > 1 ? 'Copy lineup link' : 'Copy result link';
-  for (const control of [players, classSelect, premium, raceToggle, ...names.querySelectorAll('input')]) {
-    control.disabled = rolling;
+  const locked = scoring().names.length > 0;
+  for (const control of [classSelect, premium, raceToggle, scoreToggle, freeToggle]) {
+    control.disabled = rolling || roomBusy;
   }
+  for (const control of [players, ...names.querySelectorAll('input')]) {
+    control.disabled = rolling || roomBusy || locked;
+  }
+  updateScoreControls();
   const canReroll = !rolling && !roomBusy && rerollPool().length > 0;
   for (const button of lineup.querySelectorAll('.reroll')) button.disabled = !canReroll;
 }
@@ -138,21 +180,31 @@ function card(draw, index, shared) {
   const details = element('p', 'details', [draw.car[3], draw.car[2], draw.car[6] || draw.car[5]].filter(Boolean).join(' · '));
   const tread = element('div', 'tread', '');
   tread.setAttribute('aria-hidden', 'true');
-  const reroll = element('button', 'reroll', 'Reroll');
+  const reroll = element('button', 'reroll', scoring().enabled && scoring().free ? 'Replace unavailable car' : 'Reroll');
   reroll.type = 'button';
   reroll.setAttribute('aria-label', 'Reroll car for ' + draw.name);
   reroll.addEventListener('click', () => roll(index));
+  const freeReroll = element('button', 'reroll free-reroll', 'Free reroll');
+  freeReroll.type = 'button';
+  freeReroll.setAttribute('aria-label', 'Free reroll for ' + draw.name);
+  freeReroll.addEventListener('click', () => roll(index, true));
   section.append(element('p', 'eyebrow', shared && !room ? 'SHARED DRAW · ' + draw.name : draw.name), title, details);
-  if (!room || room.token) section.append(reroll);
+  if (!room || room.token) {
+    section.append(reroll);
+    if (freeAvailable(index)) section.append(freeReroll);
+  }
   section.append(tread);
   return section;
 }
 
 function render(shared = false) {
+  raceResult.classList.remove('race-spinning');
+  raceResult.removeAttribute('aria-hidden');
   raceResult.hidden = !currentRace;
   raceResult.textContent = currentRace ? 'Race type · ' + currentRace : '';
   if (draws.length) lineup.replaceChildren(...draws.map((draw, index) => card(draw, index, shared)));
   else lineup.innerHTML = startMarkup;
+  renderScore();
   updateControls();
 }
 
@@ -200,6 +252,7 @@ function syncResult() {
     players.value = String(draws.length);
     draws.forEach(({ name }, index) => { names.children[index].querySelector('input').value = name; });
   }
+  restoreScoreNames();
   updateNames();
   render(true);
   linkWrap.hidden = true;
@@ -210,8 +263,17 @@ function randomIndex(length) {
   return Math.floor(Math.random() * length);
 }
 
-async function animate(indices, eligible, ticket) {
+function drawRace() {
+  return Math.random() < 0.01 ? raceTypes.at(-1) : raceTypes[randomIndex(raceTypes.length - 1)];
+}
+
+async function animate(indices, eligible, ticket, spinRace) {
   if (reduceMotion.matches) return;
+  if (spinRace) {
+    raceResult.hidden = false;
+    raceResult.classList.add('race-spinning');
+    raceResult.setAttribute('aria-hidden', 'true');
+  }
   const cards = indices.map((index) => lineup.children[index]);
   cards.forEach((card) => {
     card.classList.add('rolling');
@@ -219,13 +281,14 @@ async function animate(indices, eligible, ticket) {
     card.querySelector('.details').textContent = 'Rolling…';
   });
   for (let frame = 0; frame < 9 && ticket === revision; frame++) {
+    if (spinRace) raceResult.textContent = 'Race type · ' + raceTypes[frame % (raceTypes.length - 1)];
     for (const card of cards) card.querySelector('h2').textContent = eligible[randomIndex(eligible.length)][1];
     await new Promise((resolve) => setTimeout(resolve, 55 + frame * frame * 2));
   }
 }
 
-async function roll(index) {
-  if (rolling || roomBusy || (room && !room.token)) return;
+async function roll(index, free = false) {
+  if (rolling || roomBusy || (room && !room.token) || (free && !freeAvailable(index))) return;
   const single = index !== undefined;
   const eligible = single ? rerollPool() : pool();
   const count = single ? 1 : Number(players.value);
@@ -235,7 +298,7 @@ async function roll(index) {
   const available = eligible.slice();
   const pick = () => available.splice(randomIndex(available.length), 1)[0];
   const next = draws.slice();
-  const nextRace = single ? currentRace : raceToggle.checked ? raceTypes[randomIndex(raceTypes.length)] : null;
+  const nextRace = single ? currentRace : raceToggle.checked ? drawRace() : null;
   if (single) {
     next[index] = { ...draws[index], car: pick() };
   } else {
@@ -249,13 +312,13 @@ async function roll(index) {
   updateControls();
   linkWrap.hidden = true;
   feedback.textContent = 'Rolling…';
-  await animate(single ? [index] : next.map((_, slot) => slot), eligible, ticket);
+  await animate(single ? [index] : next.map((_, slot) => slot), eligible, ticket, !single && Boolean(nextRace));
   if (ticket !== revision) return;
   try {
     if (room) {
       const current = room;
       const result = await roomRequest('/rooms/' + current.code + '/rolls', {
-        revision: current.revision, lineup: lineupPayload(next), reroll: single ? index : null, race: nextRace
+        revision: current.revision, lineup: lineupPayload(next), reroll: single ? index : null, race: nextRace, free
       }, current.token);
       room = { ...result, token: current.token };
       draws = next;
@@ -263,8 +326,10 @@ async function roll(index) {
     } else {
       draws = next;
       currentRace = nextRace;
-      soloHistory = [{ lineup: lineupPayload(), reroll: single ? index : null, race: currentRace, at: Date.now() }, ...soloHistory].slice(0, 5);
+      soloHistory = [{ lineup: lineupPayload(), reroll: single ? index : null, race: currentRace, free, at: Date.now() }, ...soloHistory].slice(0, 5);
       save('localStorage', historyKey, soloHistory);
+      if (!single) saveSoloScore({ ...soloScore, scored: false, used: [] });
+      if (free) saveSoloScore({ ...soloScore, used: [...soloScore.used, index] });
       history.replaceState(null, '', shareUrl());
     }
   } catch (error) {
@@ -329,7 +394,7 @@ function renderHistory() {
   const rows = recent.map((entry) => {
     const row = element('li', '', '');
     const player = entry.lineup[entry.reroll]?.[0];
-    const title = entry.reroll === null ? 'Roll' : 'Reroll · ' + player;
+    const title = entry.reroll === null ? 'Roll' : (entry.free ? 'Free reroll · ' : 'Reroll · ') + player;
     const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(entry.at);
     const lineup = element('ul', '', '');
     for (const [name, car] of entry.lineup) lineup.append(element('li', '', name + ' · ' + car));
@@ -373,6 +438,7 @@ function applyRoomState(snapshot, token, updateHostNames) {
     players.value = String(draws.length);
     draws.forEach(({ name }, index) => { names.children[index].querySelector('input').value = name; });
   }
+  restoreScoreNames();
   render();
   if (!draws.length) {
     lineup.querySelector('h2').textContent = 'Waiting for the first roll';
@@ -400,7 +466,7 @@ async function refreshRoom() {
     try {
       const snapshot = await roomRequest('/rooms/' + current.code);
       if (room?.code !== current.code || room.token !== current.token) return;
-      if (!rolling && snapshot.revision > room.revision) applyRoomState(snapshot, current.token, false);
+      if (!rolling && !roomBusy && snapshot.revision > room.revision) applyRoomState(snapshot, current.token, false);
       showRoomStatus();
     } catch (error) {
       if (room?.code !== current.code) return;
@@ -418,15 +484,15 @@ async function refreshRoom() {
 async function connectRoom(create, rawCode = '') {
   if (room || roomBusy || rolling) return;
   const code = rawCode.trim().replace('-', '').toUpperCase();
-  if (!create && !/^[0-9A-HJKMNP-TV-Z]{8}$/.test(code)) {
-    roomStatus.textContent = 'Enter the eight-character room code.';
+  if (!create && !/^(?:[A-Z]{4}|[0-9A-HJKMNP-TV-Z]{8})$/.test(code)) {
+    roomStatus.textContent = 'Enter the four-letter room code.';
     return;
   }
   roomBusy = true;
   updateControls();
   roomStatus.textContent = create ? 'Creating room…' : 'Joining room ' + code + '…';
   try {
-    const snapshot = await (create ? roomRequest('/rooms', { game: gameId }) : roomRequest('/rooms/' + code));
+    const snapshot = await (create ? roomRequest('/rooms', { game: gameId, shortCode: true }) : roomRequest('/rooms/' + code));
     if (snapshot.game && snapshot.game !== gameId && Object.hasOwn(games, snapshot.game)) {
       const url = new URL(roomInvite(snapshot.code));
       url.searchParams.set('game', snapshot.game);
@@ -466,6 +532,7 @@ leaveButton.addEventListener('click', () => {
   url.searchParams.delete('room');
   history.replaceState(null, '', url.href);
   room = undefined;
+  scoreMessage.textContent = '';
   hostButton.hidden = false;
   joinForm.hidden = false;
   leaveButton.hidden = true;
@@ -488,6 +555,104 @@ copyRoomButton.addEventListener('click', async () => {
     roomLink.focus();
     roomLink.select();
   }
+});
+
+function canRecordScore() {
+  const score = scoring();
+  return score.enabled && !score.scored && draws.length >= 2 && isCurrentLineup() &&
+    (!score.names.length || score.names.every((name, slot) => name === draws[slot]?.name));
+}
+
+function updateScoreControls() {
+  const busy = rolling || roomBusy;
+  const watching = Boolean(room && !room.token);
+  const score = scoring();
+  scoreToggle.checked = score.enabled;
+  freeToggle.checked = score.free;
+  scorePanel.hidden = !score.enabled && !score.names.length;
+  byId('free-setting').hidden = watching || !score.enabled;
+  byId('save-score').hidden = watching || !canRecordScore();
+  byId('save-score').disabled = busy;
+  byId('reset-score').hidden = watching || !score.names.length;
+  byId('reset-score').disabled = busy;
+  for (const select of scoreRows.querySelectorAll('select')) select.disabled = busy;
+}
+
+function renderScore() {
+  const score = scoring();
+  const playersToShow = score.names.length ? score.names : draws.map(({ name }) => name);
+  const editing = !(room && !room.token) && canRecordScore();
+  const count = draws.length;
+  const hint = byId('score-hint');
+  if (score.scored) hint.textContent = 'Finish recorded. Roll a new lineup for the next round.';
+  else if (count < 2) hint.textContent = 'Roll cars for at least two players to record a finish.';
+  else if (editing) hint.textContent = 'Choose each finishing position. Points by place: ' +
+    Array.from({ length: count }, (_, index) => count - 1 - index).join(', ') + '.';
+  else hint.textContent = score.free ? 'Players tied for last get one free reroll per lineup when they trail the leader.' : '';
+  scoreRows.replaceChildren(...playersToShow.map((name, slot) => {
+    const row = element('div', 'score-row', '');
+    row.append(element('strong', '', name), element('span', '', (score.points[slot] ?? 0) + ' pts'));
+    if (editing) {
+      const field = document.createElement('select');
+      field.setAttribute('aria-label', 'Finish position for ' + name);
+      field.add(new Option('Place', ''));
+      for (let position = 1; position <= count; position++) field.add(new Option(String(position), String(position)));
+      row.append(field);
+    }
+    return row;
+  }));
+}
+
+async function scoreAction(action) {
+  if (rolling || roomBusy || (room && !room.token)) return;
+  roomBusy = true;
+  updateControls();
+  scoreMessage.textContent = '';
+  try {
+    if (room) {
+      const current = room;
+      const result = await roomRequest('/rooms/' + current.code + '/score', {
+        revision: current.revision, ...action
+      }, current.token);
+      room = { ...result, token: current.token };
+    } else {
+      const score = scoring();
+      if (action.type === 'settings') saveSoloScore({ ...score, enabled: action.enabled, free: action.free });
+      else if (action.type === 'reset') saveSoloScore({ ...emptyScore, enabled: score.enabled, free: score.free });
+      else {
+        const points = draws.map((_, slot) => (score.points[slot] ?? 0) + draws.length - 1 - action.order.indexOf(slot));
+        saveSoloScore({ ...score, names: draws.map(({ name }) => name), points, scored: true });
+      }
+    }
+    restoreScoreNames();
+    if (action.type === 'finish') scoreMessage.textContent = 'Points added.';
+    if (action.type === 'reset') scoreMessage.textContent = 'Scores reset.';
+  } catch (error) {
+    scoreMessage.textContent = error.message;
+  } finally {
+    roomBusy = false;
+    render();
+  }
+}
+
+function changeScoreSettings() {
+  scoreAction({ type: 'settings', enabled: scoreToggle.checked, free: freeToggle.checked });
+}
+
+scoreToggle.addEventListener('change', changeScoreSettings);
+freeToggle.addEventListener('change', changeScoreSettings);
+byId('save-score').addEventListener('click', () => {
+  if (!canRecordScore()) return;
+  const positions = Array.from(scoreRows.querySelectorAll('select'), (select) => Number(select.value));
+  if (positions.includes(0) || new Set(positions).size !== draws.length) {
+    scoreMessage.textContent = 'Choose a different finish position for each player.';
+    return;
+  }
+  const order = Array.from({ length: draws.length }, (_, place) => positions.indexOf(place + 1));
+  scoreAction({ type: 'finish', order });
+});
+byId('reset-score').addEventListener('click', () => {
+  if (window.confirm('Reset all player scores?')) scoreAction({ type: 'reset' });
 });
 
 window.addEventListener('hashchange', syncResult);
