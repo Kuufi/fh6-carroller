@@ -22,3 +22,11 @@ Open `index.html` in a browser. The site uses plain HTML, CSS, and JavaScript wi
 The roster is a snapshot of the [official Forza Horizon 6 car list](https://forza.net/fh6cars), including 681 entries and their listed add-ons. Some entries are announced seasonal rewards. Keep the official model names in `cars.js` stable when updating data so old result links can still resolve.
 
 Horizon Draw is an unofficial fan tool.
+
+## Live rooms and recent rolls
+
+Choose **Create room**, then send friends the room code or use **Copy room link**. They can join without an account and see each player's car when the host rolls or rerolls. Rooms expire after seven days without a roll. Use nicknames if you want to keep real names out of the room.
+
+Each room shows its last five rolls and rerolls. Outside a room, the last five are stored in the browser.
+
+This site was made with AI.

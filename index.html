@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#131315">
   <meta name="description" content="Roll a Forza Horizon 6 car for your next challenge and share the result with your friends.">
   <title>Horizon Draw | FH6 Car Roller</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="cars.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <header class="shell masthead">
@@ -19,7 +19,22 @@
     <section class="intro">
       <p class="eyebrow">FORZA HORIZON 6 / CHALLENGE ROLLER</p>
       <h1>Roll your <em>ride.</em></h1>
-      <p class="lede">Draw cars for up to four players and share the lineup with your crew.</p>
+      <p class="lede">Roll for up to four players or go live with a room code.</p>
+    </section>
+    <section class="room-panel" aria-label="Live rooms">
+      <div>
+        <h2>Live rooms</h2>
+        <p id="room-status" role="status">Host a room or join with a code to watch the lineup update.</p>
+      </div>
+      <button id="host-room" type="button">Create room</button>
+      <form id="join-room">
+        <label for="room-code">Room code</label>
+        <input id="room-code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <button type="submit">Join room</button>
+      </form>
+      <button id="copy-room" type="button" hidden>Copy room link</button>
+      <button id="leave-room" type="button" hidden>Leave room</button>
+      <div id="room-link-wrap" hidden><label for="room-link">Room link</label><input id="room-link" readonly></div>
     </section>
     <section class="draw" aria-label="Car draw">
       <div class="setup">
@@ -50,6 +65,13 @@
       <div id="feedback" role="status"></div>
       <div id="link-wrap" hidden><label for="result-link">Result link</label><input id="result-link" readonly></div>
     </section>
+    <details class="garage history-panel" open>
+      <summary>Last five rolls</summary>
+      <div class="garage-body">
+        <p id="history-empty">Your recent rolls will appear here.</p>
+        <ol id="roll-history"></ol>
+      </div>
+    </details>
     <section id="garage" class="garage">
       <details>
         <summary>Browse the roster</summary>
@@ -61,7 +83,7 @@
         </div>
       </details>
     </section>
-    <footer><span>Unofficial Forza Horizon 6 car roller</span><a href="https://forza.net/fh6cars">Official roster source</a></footer>
+    <footer><span>Unofficial Forza Horizon 6 car roller. Made with AI.</span><a href="https://forza.net/fh6cars">Official roster source</a></footer>
   </main>
 </body>
 </html>

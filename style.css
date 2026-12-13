@@ -71,3 +71,62 @@ footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; just
 @keyframes flicker { from { opacity: .68; } to { opacity: 1; } }
 @media (max-width: 40rem) { .lineup { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .rolling .tread, .rolling h2 { animation: none; } }
+.room-panel { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1.4rem; border: 1px solid var(--line); background: var(--panel); border-radius: .65rem; padding: 1.1rem; }
+.room-panel > div:first-child { flex: 1 1 18rem; }
+.room-panel h2 { font-size: 1.35rem; letter-spacing: -.025em; }
+#room-status, #history-empty { margin: .4rem 0 0; color: var(--muted); }
+#join-room:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+#room-code { width: 7.3rem; text-transform: uppercase; }
+#room-link-wrap { width: 100%; }
+#room-link { width: 100%; }
+#roll-history { margin: .4rem 0 0; padding: 0; list-style: none; }
+#roll-history > li { border-top: 1px solid var(--line); padding-block: .65rem; }
+#roll-history ul { list-style: none; padding: 0; color: var(--muted); }
+:root {
+  --bg: #120d19;
+  --panel: #1e1728;
+  --line: #47334f;
+  --muted: #d3c4d9;
+  --accent: #ff729d;
+  --hot: #ff9a51;
+}
+[hidden] { display: none !important; }
+body { background: radial-gradient(ellipse at 75% 4%, #46154b 0, transparent 40rem), var(--bg); }
+.masthead { border-color: #754066; }
+.brand { font-style: italic; }
+.mark { color: var(--hot); }
+.intro {
+  position: relative;
+  min-height: clamp(17rem, 34vw, 23rem);
+  display: grid;
+  align-content: end;
+  margin: 1.25rem 0;
+  padding: clamp(1.3rem, 4vw, 2.8rem);
+  overflow: hidden;
+  border: 1px solid #794668;
+  border-radius: .65rem;
+  background: linear-gradient(90deg, #170c22 0%, #170c22e8 26%, #170c2244 72%), linear-gradient(0deg, #160e1ed9, transparent 65%), url('night-run.webp') center 56% / cover, #341638;
+}
+.intro::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ec277f, #ff6967, #ffb364);
+}
+.intro .eyebrow { color: #ffb899; }
+h1 { font-style: italic; text-transform: uppercase; }
+h1 em { color: #ff93b9; }
+.lede { max-width: 24rem; color: #f1e7f2; }
+button, select, input { background-color: #2a1e35; }
+.primary { background: linear-gradient(115deg, #ff739e, #ffad63); border-color: #ffad63; }
+.primary:hover:not(:disabled) { background: linear-gradient(115deg, #ff9bb9, #ffc387); }
+.draw { border-top-color: var(--hot); }
+.room-panel { background: linear-gradient(115deg, #2c1834, var(--panel) 70%); }
+#roll-history > li > strong { color: #ffb899; }
+@media (max-width: 40rem) {
+  .intro {
+    background-position: center, center, 62% center;
+    background-image: linear-gradient(90deg, #170c22ec 0%, #170c2255 100%), linear-gradient(0deg, #160e1ef2, transparent 75%), url('night-run.webp');
+  }
+}
