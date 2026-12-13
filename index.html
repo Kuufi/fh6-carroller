@@ -19,20 +19,31 @@
     <section class="intro">
       <p class="eyebrow">FORZA HORIZON 6 / CHALLENGE ROLLER</p>
       <h1>Roll your <em>ride.</em></h1>
-      <p class="lede">Draw a car for your next challenge, then send the result to your crew.</p>
+      <p class="lede">Draw cars for up to four players and share the lineup with your crew.</p>
     </section>
     <section class="draw" aria-label="Car draw">
-      <div class="result" aria-live="polite">
-        <p id="result-label" class="eyebrow">THE DRAW</p>
-        <h2 id="car">Ready to roll</h2>
-        <p id="details">Every car in the roster is eligible, including premium add-ons.</p>
-        <div class="tread" aria-hidden="true"></div>
+      <div class="setup">
+        <div class="pool">
+          <label for="players">Players</label>
+          <select id="players"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+        </div>
+        <div class="pool">
+          <label for="class">Stock class</label>
+          <select id="class"><option value="">All classes</option></select>
+        </div>
+        <label class="premium"><input id="premium" type="checkbox" checked> Include premium cars</label>
+        <span id="count"></span>
+      </div>
+      <div id="names" class="names" hidden></div>
+      <div id="lineup" class="lineup">
+        <div class="result">
+          <p class="eyebrow">THE DRAW</p>
+          <h2>Ready to roll</h2>
+          <p class="details">Choose your players and roll to draw a car for each one.</p>
+          <div class="tread" aria-hidden="true"></div>
+        </div>
       </div>
       <div class="controls">
-        <div class="pool"><label for="class">Stock class</label>
-          <select id="class"><option value="">All classes</option></select>
-          <span id="count"></span>
-        </div>
         <button id="roll" class="primary" type="button">Roll car</button>
         <button id="share" type="button" disabled>Copy result link</button>
       </div>
