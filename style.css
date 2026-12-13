@@ -191,3 +191,7 @@ button.reroll.free-reroll:hover:not(:disabled) { background: #f0ffac; border-col
 .pi-badge[data-class="X"] { --pi-color: #28715a; }
 .pi-badge .pi-class, #cars .pi-badge .pi-class { min-width: 2rem; padding: .18rem .35rem; text-align: center; color: #fff; background: var(--pi-color); }
 .pi-badge .pi-rating, #cars .pi-badge .pi-rating { min-width: 2.45rem; padding: .18rem .35rem; text-align: center; color: #171522; background: #f5f2fb; }
+#room-settings-label { background: var(--panel); }
+#room-settings-label:not([hidden]) { border-bottom: 1px solid var(--line); }
+#room-settings[open] > #room-settings-label { border-radius: .45rem .45rem 0 0; }
+#room-settings-label::marker { color: var(--accent); }

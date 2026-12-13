@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#131315">
   <meta name="description" content="Roll a Forza Horizon car for your next challenge and share the result with your friends.">
   <title>Horizon Draw | Forza Horizon Car Roller</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script defer src="cars.js"></script>
   <script defer src="cars-fh4.js"></script>
   <script defer src="cars-fh5.js"></script>
-  <script defer src="app.js?v=8"></script>
+  <script defer src="app.js?v=9"></script>
 </head>
 <body>
   <header class="shell masthead">
@@ -44,21 +44,25 @@
       <div id="room-link-wrap" hidden><label for="room-link">Room link</label><input id="room-link" readonly></div>
     </section>
     <section class="draw" aria-label="Car draw">
-      <div class="setup">
-        <div class="pool">
-          <label for="players">Players</label>
-          <select id="players"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      <details id="room-settings" open>
+        <summary id="room-settings-label" hidden>Room settings</summary>
+        <div class="setup">
+          <div class="pool">
+            <label for="players">Players</label>
+            <select id="players"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+          </div>
+          <div id="class-pool" class="pool">
+            <label for="class">Stock class</label>
+            <select id="class"><option value="">All classes</option></select>
+          </div>
+          <label class="premium"><input id="premium" type="checkbox" checked> Include premium cars</label>
+          <label class="premium"><input id="race-toggle" type="checkbox"> Roll race type</label>
+          <label class="premium"><input id="score-toggle" type="checkbox"> Count points</label>
+          <label id="free-setting" class="premium"><input id="free-toggle" type="checkbox"> Last place gets a free reroll</label>
+          <span id="count"></span>
         </div>
-        <div id="class-pool" class="pool">
-          <label for="class">Stock class</label>
-          <select id="class"><option value="">All classes</option></select>
-        </div>
-        <label class="premium"><input id="premium" type="checkbox" checked> Include premium cars</label>
-        <label class="premium"><input id="race-toggle" type="checkbox"> Roll race type</label>
-        <label class="premium"><input id="score-toggle" type="checkbox"> Count points</label>
-        <span id="count"></span>
-      </div>
-      <div id="names" class="names" hidden></div>
+        <div id="names" class="names" hidden></div>
+      </details>
       <p id="race-result" class="race-result" hidden></p>
       <div id="lineup" class="lineup">
         <div class="result">
@@ -77,7 +81,6 @@
     </section>
     <section id="scoreboard" class="garage score-panel" aria-labelledby="score-heading" hidden>
       <h2 id="score-heading">Scoreboard</h2>
-      <label id="free-setting" class="premium"><input id="free-toggle" type="checkbox"> Last place gets a free reroll</label>
       <p id="score-hint"></p>
       <div id="score-rows"></div>
       <div class="score-actions">

@@ -24,6 +24,8 @@ const raceToggle = byId('race-toggle');
 const raceResult = byId('race-result');
 const scoreToggle = byId('score-toggle');
 const freeToggle = byId('free-toggle');
+const roomSettings = byId('room-settings');
+const roomSettingsLabel = byId('room-settings-label');
 const scorePanel = byId('scoreboard');
 const scoreRows = byId('score-rows');
 const scoreMessage = byId('score-message');
@@ -53,6 +55,7 @@ const roomLink = byId('room-link');
 let room;
 let roomBusy = false;
 let pollTimer;
+let standaloneSetup;
 
 function stored(storage, key, fallback) {
   try {
@@ -131,7 +134,8 @@ function updateControls() {
   const watching = Boolean(room && !room.token);
   rollButton.disabled = rolling || roomBusy || watching || eligible < Number(players.value);
   rollButton.hidden = watching;
-  document.querySelector('.setup').hidden = watching;
+  roomSettings.hidden = watching;
+  roomSettingsLabel.hidden = !room?.token;
   names.hidden = watching || Number(players.value) === 1;
   leaveButton.disabled = rolling || roomBusy;
   hostButton.disabled = rolling || roomBusy;
@@ -460,11 +464,13 @@ function applyRoomState(snapshot, token, updateHostNames) {
   const last = room.history[0];
   currentRace = raceTypes.includes(last?.race) ? last.race : null;
   draws = (last?.lineup || []).map(([name, car]) => ({ name, car: carByName.get(car) })).filter(({ car }) => car);
-  if (updateHostNames && draws.length) {
+  if (updateHostNames && token && draws.length) {
     players.value = String(draws.length);
     draws.forEach(({ name }, index) => { names.children[index].querySelector('input').value = name; });
   }
+  if (updateHostNames && token) restoreRoomSettings();
   restoreScoreNames();
+  if (updateHostNames && token) updateNames();
   render();
   if (!draws.length) {
     lineup.querySelector('h2').textContent = 'Waiting for the first roll';
@@ -472,6 +478,49 @@ function applyRoomState(snapshot, token, updateHostNames) {
   }
   renderHistory();
 }
+
+function roomSettingsKey() {
+  return 'horizon-draw.setup.' + room.code;
+}
+
+function readSetup() {
+  return {
+    open: roomSettings.open,
+    players: players.value,
+    names: Array.from(names.querySelectorAll('input'), (input) => input.value),
+    stockClass: classSelect.value,
+    includePremium: premium.checked,
+    rollRace: raceToggle.checked
+  };
+}
+
+function rememberRoomSettings() {
+  if (room?.token) save('sessionStorage', roomSettingsKey(), readSetup());
+}
+
+function restoreRoomSettings() {
+  const saved = stored('sessionStorage', roomSettingsKey(), null);
+  roomSettings.open = saved?.open !== false;
+  if (saved) applySetup(saved);
+}
+
+function applySetup(saved) {
+  if (Array.from(classSelect.options).some(({ value }) => value === saved.stockClass)) {
+    classSelect.value = saved.stockClass;
+  }
+  premium.checked = saved.includePremium !== false;
+  raceToggle.checked = saved.rollRace === true;
+  if (scoring().enabled && scoring().names.length) return;
+  if (['1', '2', '3', '4'].includes(saved.players)) players.value = saved.players;
+  if (Array.isArray(saved.names)) {
+    Array.from(names.querySelectorAll('input')).forEach((input, index) => {
+      if (typeof saved.names[index] === 'string') input.value = saved.names[index].slice(0, 32);
+    });
+  }
+}
+
+roomSettings.addEventListener('toggle', rememberRoomSettings);
+roomSettings.addEventListener('input', rememberRoomSettings);
 
 function roomInvite(code) {
   const url = new URL(location.href);
@@ -529,6 +578,7 @@ async function connectRoom(create, rawCode = '') {
     const token = snapshot.hostToken || stored('sessionStorage', key, null);
     if (create) save('sessionStorage', key, token);
     delete snapshot.hostToken;
+    standaloneSetup = readSetup();
     applyRoomState(snapshot, token, true);
     history.replaceState(null, '', roomInvite(snapshot.code));
     showRoomStatus();
@@ -558,6 +608,8 @@ leaveButton.addEventListener('click', () => {
   url.searchParams.delete('room');
   history.replaceState(null, '', url.href);
   room = undefined;
+  roomSettings.open = true;
+  if (standaloneSetup) applySetup(standaloneSetup);
   scoreMessage.textContent = '';
   hostButton.hidden = false;
   joinForm.hidden = false;
